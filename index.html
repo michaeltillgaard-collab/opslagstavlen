@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
   <style>/* CACHE BUSTER */</style>
   <meta name="theme-color" content="#1e3a8a">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Strandhusene">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Strandhusene">
 <style>
 :root{--hav:#1e3a8a;--nat:#172554;--rav:#f59e0b;--bg:#f1f5f9;--tekst:#1e293b;--link:#1d4ed8}
 *{box-sizing:border-box}
@@ -468,6 +468,7 @@ button.del-btn:hover {
   nav.bundmenu,
   .bar,
   #pushbar,
+  #offlineBanner,
   #admin,
   #konto,
   #pager,
@@ -545,6 +546,9 @@ button.del-btn:hover {
  <div class="sub" id="subbar"><div class="in"><span id="rolletekst"></span><span id="opd"></span></div></div>
 </header>
 <main>
+<section class="panel" id="offlineBanner" role="status" hidden style="background:#fef3c7;border-color:#f59e0b;margin-bottom:1rem">
+  <b>Ingen internetforbindelse</b> – viser senest gemte side. Nye opslag hentes automatisk, når du er online igen.
+</section>
 <section class="panel" id="konto" hidden>
  <div>Logget ind som <b id="kemail"></b></div>
 <div class="rk" style="flex-wrap:wrap">
@@ -911,7 +915,8 @@ button.del-btn:hover {
 <p>Du har ret til at få indsigt i, hvilke oplysninger der er registreret om dig. Du har også ret til at få rettet eller slettet oplysninger, hvis de er forkerte eller ikke længere nødvendige. Kontakt mig for at gøre brug af dine rettigheder. Du kan klage til Datatilsynet (datatilsynet.dk), hvis du er utilfreds med min behandling.</p>
 
 <h3>Version</h3>
-<p>Version 1.7c – 26. november 2026</p>
+<p>Version 1.8 – 28. november 2026</p>
+<p style="margin-top:.8rem"><a href="privatliv.html" style="color:var(--link);font-weight:700">Åbn privatlivspolitik på egen side</a></p>
  <button type="button" id="privatluk" style="width:100%;margin-top:1rem">Luk</button>
 </dialog>
 <dialog id="sletbekraeft">
@@ -2203,7 +2208,12 @@ const iApp=navigator.standalone===true||matchMedia("(display-mode: standalone)")
 if(ios&&!iApp){$("push").hidden=true;$("iosinfo").hidden=false}
 let ip=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("inst").hidden=false});
+addEventListener("appinstalled",()=>{ip=null;$("inst").hidden=true});
 $("inst").onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$("inst").hidden=true}};
+function opdaterNet(){$("offlineBanner").hidden=navigator.onLine}
+addEventListener("online",opdaterNet);
+addEventListener("offline",opdaterNet);
+opdaterNet();
 /* Realtid: lytter på databasen */
 
 firebase.firestore().collection("opslag").orderBy("oprettet","desc").limit(200).onSnapshot(s=>{

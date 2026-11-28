@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privatlivspolitik – Afdeling 55 Strandhusene</title>
+  <meta name="description" content="Privatlivspolitik og behandling af personoplysninger for Afdeling 55 Strandhusene - Opslagstavle.">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root { --hav:#1e3a8a; --nat:#172554; --bg:#f1f5f9; --tekst:#1e293b; --link:#1d4ed8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--tekst); font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size: 19px; line-height: 1.55; }
+    header { background: var(--hav); color: #fff; box-shadow: 0 2px 6px #0003; }
+    .in { max-width: 44rem; margin: 0 auto; padding: .9rem 1rem; }
+    .logo { display: flex; align-items: center; gap: .7rem; }
+    .logo img { width: 2.8rem; height: 2.8rem; border-radius: .6rem; flex: none; }
+    h1 { font-size: 1.2rem; margin: 0; line-height: 1.2; }
+    header small { color: #bfdbfe; font-size: .8rem; }
+    main { max-width: 44rem; margin: 1.2rem auto 2.5rem; padding: 0 1rem; }
+    .kort { background: #fff; border: 1px solid #e2e8f0; border-left: 8px solid var(--hav); border-radius: 1rem; padding: 1.2rem 1.3rem; box-shadow: 0 1px 3px #0001; }
+    h2 { margin-top: 0; font-size: 1.3rem; color: var(--hav); }
+    h3 { font-size: 1.05rem; margin: 1.2rem 0 .25rem; color: var(--nat); }
+    p { margin: .25rem 0; }
+    a.tilbage { display: inline-block; margin-top: 1.2rem; padding: .6rem 1.1rem; background: var(--hav); color: #fff; text-decoration: none; font-weight: 700; border-radius: .6rem; }
+    a.tilbage:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="in">
+      <div class="logo">
+        <img src="icon-192.png" alt="" width="44" height="44">
+        <div>
+          <h1>Strandhusene - Afdeling 55</h1>
+          <small>Privatlivspolitik</small>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="kort">
+      <h2>Om denne app og dine oplysninger</h2>
+
+      <h3>Dataansvarlig</h3>
+      <p>Appen drives af <b id="pa">Michael Tillgaard</b>. Ansvarshavende redaktør: <b id="pk">michaeltillgaard@gmail.com</b>. Har du spørgsmål til, hvordan dine oplysninger behandles, er du velkommen til at kontakte mig på den angivne e-mailadresse.</p>
+
+      <h3>Formål</h3>
+      <p>Appen er et supplement til opslagene i opgangen og erstatter dem ikke. Formålet er at give beboerne information fra beboerne og at sende en besked, når der er nye opslag.</p>
+
+      <h3>Hvilke oplysninger behandles?</h3>
+      <p>Du skal ikke oprette konto eller oplyse navn for at læse opslag. Hvis du trykker "Få besked, når der er nyt", får din telefon et teknisk tilmeldingsnummer hos Google Firebase, som bruges til at sende beskeder. Når du besøger siden, kan din IP-adresse af tekniske årsager blive set af hosting-udbyder og Google. Appen gemmer på din egen enhed din valgte skriftstørrelse, om du har slået beskeder til, og hvilke opslag du allerede har set (bruges til at markere nye opslag). Disse tre oplysninger sendes ikke til os. Firebase gemmer desuden tekniske data, fx et installations-id, i browserens lager, for at tjenesterne kan fungere.</p>
+
+      <h3>Behandlingsgrundlag</h3>
+      <p>Oplysningerne der behandles sker for at kunne informere beboerne i HAB's afdeling 55 (legitim interesse). Push-beskeder sendes på baggrund af dit samtykke, som du giver ved at trykke på knappen og tillade beskeder. Du kan trække dit samtykke tilbage når som helst ved at slå notifikationer fra for appen i telefonens indstillinger.</p>
+
+      <h3>Modtagere og overførsel til tredjelande</h3>
+      <p>Jeg bruger Google (Firebase) og GitHub som leverandører. De kan behandle oplysninger uden for EU, herunder i USA, på grundlag af EU's godkendte overførselsregler (SCC).</p>
+
+      <h3>Opbevaring</h3>
+      <p>Opslag og tilhørende billeder slettes automatisk efter 6 måneder, eller tidligere af redaktøren. Logfiler over redaktørernes handlinger slettes automatisk efter 12 måneder.</p>
+
+      <h3>Redaktører</h3>
+      <p>For personer, der opretter og retter opslag, registreres navn, e-mailadresse samt tidspunkt for login og for oprettelse, rettelse og sletning. Loggen bruges til sikkerhed og dokumentation, kan kun ses af administratorer og slettes automatisk efter 12 måneder. Navne på redaktører, der har accepteret det, vises i appen, så beboere kan kontakte dem.</p>
+
+      <h3>Dine rettigheder</h3>
+      <p>Du har ret til at få indsigt i, hvilke oplysninger der er registreret om dig. Du har også ret til at få rettet eller slettet oplysninger, hvis de er forkerte eller ikke længere nødvendige. Kontakt mig for at gøre brug af dine rettigheder. Du kan klage til Datatilsynet (datatilsynet.dk), hvis du er utilfreds med min behandling.</p>
+
+      <h3>Version</h3>
+      <p>Version 1.8 – 28. november 2026</p>
+
+      <a class="tilbage" href="index.html">← Tilbage til opslagstavlen</a>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    if (window.KONFIG) {
+      if (window.KONFIG.dataansvarlig) document.getElementById("pa").textContent = window.KONFIG.dataansvarlig;
+      if (window.KONFIG.kontakt) document.getElementById("pk").textContent = window.KONFIG.kontakt;
+    }
+  </script>
+</body>
+</html>

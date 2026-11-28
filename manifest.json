@@ -1,18 +1,70 @@
 {
+  "id": "./index.html",
   "short_name": "Strandhusene",
   "name": "Afdeling 55 Strandhusene - Opslagstavle",
+  "description": "Digital opslagstavle, ugentlige aktiviteter, fotoalbums og kontaktoplysninger for seniorbofællesskabet Strandhusene Afdeling 55.",
   "lang": "da",
+  "dir": "ltr",
+  "categories": ["social", "lifestyle", "utilities"],
   "icons": [
     {
       "src": "icon-192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "type": "image/png",
       "sizes": "512x512",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Opslagstavle",
+      "short_name": "Opslag",
+      "description": "Se nyheder og opslag",
+      "url": "./index.html#opslag",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ugentlige aktiviteter",
+      "short_name": "Aktiviteter",
+      "description": "Se ugens aktiviteter",
+      "url": "./index.html#aktiviteter",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kontakt og nødnumre",
+      "short_name": "Kontakt",
+      "description": "Se telefonnumre og nødopkald",
+      "url": "./index.html#kontakt",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "start_url": "./index.html",
@@ -23,5 +75,7 @@
   "background_color": "#f1f5f9",
   "theme_color": "#1e3a8a",
   "display": "standalone",
-  "orientation": "any"
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "prefer_related_applications": false
 }

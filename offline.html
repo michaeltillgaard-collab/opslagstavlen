@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ingen internetforbindelse – Strandhusene</title>
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="icon" href="icon-192.png">
+  <style>
+    :root { --hav:#1e3a8a; --bg:#f1f5f9; --tekst:#1e293b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--tekst); font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size: 20px; line-height: 1.5; padding: 1.5rem 1rem; }
+    main { max-width: 34rem; margin: 1.5rem auto; }
+    .kort { background: #fff; border: 1px solid #cbd5e1; border-left: 8px solid var(--hav); border-radius: 1rem; padding: 1.3rem; box-shadow: 0 1px 4px #0001; }
+    .kort.nod { border-left-color: #b91c1c; background: #fef2f2; margin-top: 1rem; }
+    h1 { margin: 0 0 .5rem; font-size: 1.35rem; color: var(--hav); }
+    button, a.ring { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; border-radius: .7rem; padding: .8rem 1rem; font: inherit; font-weight: 700; cursor: pointer; margin-top: 1rem; }
+    button { background: var(--hav); color: #fff; }
+    a.ring { background: #b91c1c; color: #fff; }
+    a.ring.lys { background: #fff; color: var(--tekst); border: 2px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="kort">
+      <h1>Ingen internetforbindelse</h1>
+      <p>Telefonen har ikke forbindelse til internettet lige nu, så nye opslag kan ikke hentes.</p>
+      <p>Tjek om Wi-Fi eller mobildata er slået til, og tryk på knappen nedenfor.</p>
+      <button type="button" onclick="location.reload()">Prøv igen</button>
+    </section>
+    <section class="kort nod">
+      <b>Nødopkald virker altid</b>
+      <a class="ring" href="tel:112">Ring 112</a>
+      <a class="ring lys" href="tel:114">Politiet, ikke akut: 114</a>
+    </section>
+  </main>
+</body>
+</html>
