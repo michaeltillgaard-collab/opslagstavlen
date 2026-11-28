@@ -67,6 +67,15 @@
       ]
     }
   ],
+  "screenshots": [
+    {
+      "src": "screenshot.jpg",
+      "sizes": "1080x2400",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Opslagstavlen på mobil"
+    }
+  ],
   "start_url": "./index.html",
   "scope": "./",
   "launch_handler": {
