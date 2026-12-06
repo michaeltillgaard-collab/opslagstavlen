@@ -2005,10 +2005,10 @@ function prev(){
     ...valgte.map((d,n)=>mk(d,"Valgt billede "+(n+1),()=>{valgte.splice(n,1);prev()})));
 }
   
-  document.addEventListener("DOMContentLoaded", () => {
+  function initFaner() {
 
   function side(){
-  const h = location.hash;
+  const h = (location.hash || "").toLowerCase();
   const k = h === "#kontakt";
   const a = h === "#aktiviteter";
   const f = h === "#fotos";
@@ -2090,11 +2090,26 @@ function prev(){
     checkSwipe();
   }, { passive: true });
 
-  // --- DET HER MANGLEDE ---
+  if ("launchQueue" in window) {
+    window.launchQueue.setConsumer((launchParams) => {
+      if (!launchParams || !launchParams.targetURL) return;
+      try {
+        const u = new URL(launchParams.targetURL);
+        if (u.hash && u.hash !== location.hash) location.hash = u.hash;
+        else side();
+      } catch (e) {}
+    });
+  }
+
   addEventListener("hashchange", side);
   side();
 
-});
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFaner);
+  } else {
+    initFaner();
+  }
 function visD(){$("dbox").hidden=!$("harD").checked}
 function visSkjul(){
   $("skjulbox").hidden=!$("harSkjul").checked;
