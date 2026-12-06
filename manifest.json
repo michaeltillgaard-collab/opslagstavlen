@@ -81,8 +81,8 @@
   "launch_handler": {
     "client_mode": "navigate-existing"
   },
-  "background_color": "#f1f5f9",
-  "theme_color": "#1e3a8a",
+  "background_color": "#F7F6F2",
+  "theme_color": "#153A4B",
   "display": "standalone",
   "orientation": "any",
   "prefer_related_applications": false
