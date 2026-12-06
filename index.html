@@ -1075,10 +1075,46 @@ button.del-btn:hover {
 <script src="config.js"></script>
 <script>
 const K=window.KONFIG,$=id=>document.getElementById(id);
-  firebase.initializeApp(K.firebase);
+const harFirebase=typeof firebase!=="undefined";
+if(harFirebase)firebase.initializeApp(K.firebase);
 const KAT={vigtigt:"Vigtigt",arrangement:"Arrangement",vedligehold:"Vedligehold",info:"Information"};
-let opslag=[],filter="alle",kode=false,rolleNavn=null,bruger=null,valgte=[],eksist=[],redigerId=null,kontakter=[],kred=null,sideNr=1, aktiviteter={};
-const PR_SIDE=10;
+let opslag=[],filter="alle",kode=false,rolleNavn=null,bruger=null,valgte=[],eksist=[],redigerId=null,kontakter=[],kred=null,sideNr=1,aktiviteter={},albums=[],redListe=[];
+const PR_SIDE=10,CACHE_KEY="strandhusene_cache_v1";
+let cacheTid=0,harCache=false,netFejl=false,liveHentet=false;
+const lavTid=ms=>ms?{toMillis:()=>ms,toDate:()=>new Date(ms)}:null;
+const tilMs=ts=>ts&&typeof ts.toMillis==="function"?ts.toMillis():(typeof ts==="number"?ts:0);
+function formaterCacheTid(ms){
+  if(!ms)return "";
+  const d=new Date(ms),tid=String(d.getHours()).padStart(2,"0")+"."+String(d.getMinutes()).padStart(2,"0"),nu=new Date();
+  if(d.getFullYear()===nu.getFullYear()&&d.getMonth()===nu.getMonth()&&d.getDate()===nu.getDate())return "kl. "+tid;
+  return "d. "+d.toLocaleDateString("da-DK",{day:"numeric",month:"short"})+" kl. "+tid;
+}
+function gemLokalCache(){
+  try{
+    cacheTid=Date.now();
+    harCache=true;
+    const pakOpslag=xs=>xs.map(o=>({...o,oprettet:undefined,redigeret:undefined,oprettetMs:tilMs(o.oprettet),redigeretMs:tilMs(o.redigeret)}));
+    const pakAlbums=xs=>xs.map(a=>({...a,oprettet:undefined,oprettetMs:tilMs(a.oprettet)}));
+    const byg=(maxO,maxA)=>JSON.stringify({v:1,opdateret:cacheTid,opslag:pakOpslag(maxO?opslag.slice(0,maxO):opslag),aktiviteter,kontakter,albums:pakAlbums(maxA?albums.slice(0,maxA):albums),redListe});
+    try{localStorage.setItem(CACHE_KEY,byg())}catch(e){localStorage.setItem(CACHE_KEY,byg(60,20))}
+  }catch(e){}
+}
+function indlaesLokalCache(){
+  try{
+    const raw=localStorage.getItem(CACHE_KEY);
+    if(!raw)return false;
+    const c=JSON.parse(raw);
+    if(!c||typeof c!=="object")return false;
+    if(Array.isArray(c.opslag))opslag=c.opslag.map(o=>({...o,oprettet:lavTid(o.oprettetMs),redigeret:lavTid(o.redigeretMs)}));
+    if(c.aktiviteter&&typeof c.aktiviteter==="object")aktiviteter=c.aktiviteter;
+    if(Array.isArray(c.kontakter))kontakter=c.kontakter;
+    if(Array.isArray(c.albums))albums=c.albums.map(a=>({...a,oprettet:lavTid(a.oprettetMs)}));
+    if(Array.isArray(c.redListe))redListe=c.redListe;
+    cacheTid=typeof c.opdateret==="number"?c.opdateret:0;
+    harCache=!!(opslag.length||Object.keys(aktiviteter).length||kontakter.length||albums.length);
+    return harCache;
+  }catch(e){return false}
+}
 
 
   
@@ -1154,7 +1190,7 @@ function marker(){
 }
 
 async function api(b){
-  const u=firebase.auth().currentUser;
+  const u=auth?auth.currentUser:null;
   if(u)b.idtoken=await u.getIdToken();
   const r=await fetch(K.apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
   return r;
@@ -1412,7 +1448,7 @@ function rolle(){
   visAktiviteter();
   visFotos();
 }
-const auth=firebase.auth(),SIDEURL=location.href.split("#")[0].split("?")[0];
+const auth=harFirebase?firebase.auth():null,SIDEURL=location.href.split("#")[0].split("?")[0];
 function authFejl(x){const c=(x&&x.code)||"";
   if(["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-login-credentials"].includes(c))return "Forkert e-mailadresse eller adgangskode.";
   if(c==="auth/invalid-email")return "Ugyldig e-mailadresse.";
@@ -1423,7 +1459,7 @@ function authFejl(x){const c=(x&&x.code)||"";
   if(c==="auth/requires-recent-login")return "Log ind igen, og prøv så igen.";
   return "Der opstod en fejl. Prøv igen.";
 }
-auth.onAuthStateChanged(async u=>{
+if(auth)auth.onAuthStateChanged(async u=>{
   if(!u){bruger=null;kode=false;rolleNavn=null;rolle();return}
   try{
     const r=await api({handling:"jeg"});
@@ -1639,7 +1675,6 @@ async function flytOpslag(id, retning) {
   }
 }
 /* Kontaktliste over redaktører (vises i login-vinduet) */
-let redListe = [];
 function visRedMails() {
   $("lhjaelp").textContent = redListe.length
     ? "Kun redaktører kan oprette opslag. Vil du have et opslag oprettet, så kontakt en redaktør:"
@@ -1653,7 +1688,7 @@ function visRedMails() {
     })
   );
 }
-firebase.firestore().collection("indstillinger").doc("redaktorer").onSnapshot(
+if(harFirebase)firebase.firestore().collection("indstillinger").doc("redaktorer").onSnapshot(
   (d) => {
     const data = d.exists ? d.data() : {};
     // Bagudkompatibilitet: hvis der stadig ligger "emails" fra før, brug dem
@@ -1664,6 +1699,7 @@ firebase.firestore().collection("indstillinger").doc("redaktorer").onSnapshot(
     } else {
       redListe = [];
     }
+    gemLokalCache();
     visRedMails();
   },
   () => {}
@@ -1671,8 +1707,8 @@ firebase.firestore().collection("indstillinger").doc("redaktorer").onSnapshot(
 visRedMails();
 
 /* Kontaktside */
-firebase.firestore().collection("indstillinger").doc("kontakt").onSnapshot(d=>{
-  kontakter=d.exists&&Array.isArray(d.data().kontakter)?d.data().kontakter:[];visKontakt()},()=>{});
+if(harFirebase)firebase.firestore().collection("indstillinger").doc("kontakt").onSnapshot(d=>{
+  kontakter=d.exists&&Array.isArray(d.data().kontakter)?d.data().kontakter:[];gemLokalCache();visKontakt()},()=>{});
 function visKontakt(){
   $("klist").replaceChildren(...(kontakter.length?kontakter.map(c=>{
     const k=el("div","kort");
@@ -1696,8 +1732,9 @@ function visKontakt(){
   $("kedit").hidden=!kode||kred===null;
 }
 /* Aktiviteter: Hent og vis */
-firebase.firestore().collection("indstillinger").doc("aktiviteter").onSnapshot(d => {
+if(harFirebase)firebase.firestore().collection("indstillinger").doc("aktiviteter").onSnapshot(d => {
   aktiviteter = d.exists ? d.data() : {};
+  gemLokalCache();
   visAktiviteter();
 }, () => {});
 /* Aktivitetsblok bygget med textContent (ingen HTML fra databasen) */
@@ -1796,15 +1833,18 @@ $("kgem").onclick=async()=>{
 };
 
   /* ===== FOTOS ===== */
-let albums = [], fRedigerId = null, fValgte = [], fEksist = [];
+let fRedigerId = null, fValgte = [], fEksist = [];
 
-firebase.firestore().collection("albums").orderBy("oprettet", "desc").limit(100).onSnapshot(
+if(harFirebase)firebase.firestore().collection("albums").orderBy("oprettet", "desc").limit(100).onSnapshot(
   s => {
     albums = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    gemLokalCache();
     visFotos();
   },
   () => {
-    $("fliste").replaceChildren(el("p","tom","Albums kunne ikke hentes."));
+    netFejl = true;
+    opdaterNet();
+    if (!albums.length) $("fliste").replaceChildren(el("p","tom","Albums kunne ikke hentes."));
   }
 );
 
@@ -2240,31 +2280,62 @@ let ip=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("inst").hidden=false});
 addEventListener("appinstalled",()=>{ip=null;$("inst").hidden=true});
 $("inst").onclick=async()=>{if(ip){ip.prompt();await ip.userChoice;ip=null;$("inst").hidden=true}};
-function opdaterNet(){$("offlineBanner").hidden=navigator.onLine}
-addEventListener("online",opdaterNet);
-addEventListener("offline",opdaterNet);
-opdaterNet();
-/* Realtid: lytter på databasen */
-
-firebase.firestore().collection("opslag").orderBy("oprettet","desc").limit(200).onSnapshot(s=>{
-  opslag=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(foerste&&!baseret){
-    baseret=true;
-    const nu7 = Date.now();
-    const graense7 = nu7 - 7 * 24 * 60 * 60 * 1000;
-    opslag.forEach(o => {
-      const oprettetTid = o.oprettet && o.oprettet.toMillis ? o.oprettet.toMillis() : 0;
-      // Kun opslag ældre end 7 dage markeres som "set" fra starten
-      if (oprettetTid < graense7) {
-        sete[o.id] = ver(o);
-      }
-    });
-    gemSete();
+function opdaterNet(){
+  const b=$("offlineBanner");
+  if(!b)return;
+  const offline=!navigator.onLine||netFejl||!harFirebase;
+  if(!offline){b.hidden=true;return}
+  b.hidden=false;
+  b.textContent="";
+  if(cacheTid&&harCache){
+    b.append(el("b","","Du ser senest hentede opslag fra "+formaterCacheTid(cacheTid)),document.createTextNode(" — opdaterer når der er net igen"));
+  }else{
+    b.append(el("b","","Ingen internetforbindelse"),document.createTextNode(" – nye opslag hentes automatisk, når du er online igen."));
   }
-  $("opd").innerHTML='<span class="dot"></span>Live';
-  vis();
-},()=>{$("opd").innerHTML='<span class="dot off"></span>Ingen forbindelse';
-  $("liste").replaceChildren(el("p","tom","Opslagene kunne ikke hentes. Tjek internetforbindelsen."))});
+  if(!liveHentet)$("opd").innerHTML='<span class="dot off"></span>Offline';
+}
+addEventListener("online",()=>{netFejl=false;opdaterNet()});
+addEventListener("offline",opdaterNet);
+
+/* Vis senest gemte opslag/aktiviteter/kontakter/albums med det samme fra localStorage */
+if(indlaesLokalCache()){
+  vis();visKontakt();visAktiviteter();visFotos();visRedMails();
+}
+opdaterNet();
+
+/* Realtid: lytter på databasen */
+if(harFirebase){
+  firebase.firestore().collection("opslag").orderBy("oprettet","desc").limit(200).onSnapshot(s=>{
+    opslag=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(foerste&&!baseret){
+      baseret=true;
+      const nu7 = Date.now();
+      const graense7 = nu7 - 7 * 24 * 60 * 60 * 1000;
+      opslag.forEach(o => {
+        const oprettetTid = o.oprettet && o.oprettet.toMillis ? o.oprettet.toMillis() : 0;
+        // Kun opslag ældre end 7 dage markeres som "set" fra starten
+        if (oprettetTid < graense7) {
+          sete[o.id] = ver(o);
+        }
+      });
+      gemSete();
+    }
+    liveHentet=true;
+    netFejl=false;
+    gemLokalCache();
+    $("opd").innerHTML='<span class="dot"></span>Live';
+    opdaterNet();
+    vis();
+  },()=>{
+    netFejl=true;
+    $("opd").innerHTML='<span class="dot off"></span>Ingen forbindelse';
+    opdaterNet();
+    if(!opslag.length)$("liste").replaceChildren(el("p","tom","Opslagene kunne ikke hentes. Tjek internetforbindelsen."));
+  });
+}else{
+  $("opd").innerHTML='<span class="dot off"></span>Offline';
+  if(!opslag.length)$("liste").replaceChildren(el("p","tom","Ingen internetforbindelse og ingen gemte opslag endnu."));
+}
   setTimeout(rolle, 100);
 //}); // <-- Lukker DOMContentLoaded
 </script></body></html>
