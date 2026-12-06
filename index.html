@@ -571,7 +571,7 @@ button.del-btn:hover {
   <p class="status" style="margin-bottom:1rem;font-size:1.5rem"></p>
  <div class="bar" id="pushbar">
   <div class="panel" id="iosinfo" hidden>
-   <h2>Sådan får du beskeder på iPhone</h2>
+   <h2>Sådan får du beskeder på iPhone og iPad</h2>
    <ol style="margin:.3rem 0 0;padding-left:1.3rem">
     <li>Åbn denne side i <b>Safari</b>.</li>
     <li>Tryk på <b>Del</b>-ikonet (firkant med pil op), og vælg <b>Føj til hjemmeskærm</b>.</li>
@@ -1038,6 +1038,27 @@ button.del-btn:hover {
    </span>
   </div>
   <p>Tryk på knappen øverst under <b>Opslag</b>, hvis du vil have en besked på telefonen, så snart der kommer et nyt opslag.</p>
+ </section>
+
+ <section class="guide-kort">
+  <h3>5. Læg Strandhusene på din hjemmeskærm</h3>
+  <div class="guide-skitse">
+   <div class="guide-knap-demo" aria-hidden="true">
+    <span class="guide-tag">
+     <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+     iPhone/iPad: Føj til hjemmeskærm
+    </span>
+    <span class="guide-tag">
+     <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5" fill="currentColor"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle><circle cx="12" cy="19" r="1.5" fill="currentColor"></circle></svg>
+     Android: 3 prikker → Installer
+    </span>
+   </div>
+  </div>
+  <ul class="guide-liste">
+   <li><b>iPhone og iPad (Safari):</b> Åbn siden i <b>Safari</b>, tryk på <b>Del</b>-ikonet (firkant med pil op), rul lidt ned og vælg <b>Føj til hjemmeskærm</b> → <b>Tilføj</b>.</li>
+   <li><b>Android (Chrome):</b> Tryk på de <b>3 prikker</b> øverst til højre, og vælg <b>Installer</b> (eller <b>Føj til startskærm</b>). Vises knappen <b>Installér som app</b> øverst under Opslag, kan du også trykke direkte på den.</li>
+  </ul>
+  <p>Så får du Strandhusene som et ikon på din telefon – ligesom en almindelig app. På iPhone og iPad skal appen åbnes fra hjemmeskærmen for at kunne modtage beskeder.</p>
  </section>
 
  <div class="guide-handlinger">
@@ -2165,11 +2186,22 @@ $("luk").onclick=()=>$("foto").close();
 $("foto").onclick=e=>{if(e.target===$("foto"))$("foto").close()};
 
 /* Push og installation */
+const erIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const erStandalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const erIosSafari=erIos&&/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios|opios|duckduckgo|gsa/i.test(navigator.userAgent);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("firebase-messaging-sw.js").catch(()=>{});
 $("push").onclick=async()=>{
   const s=$("pushstatus"),t=(ms,p,tekst)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(tekst)),ms))]);
+  if(erIos&&!erStandalone){
+    $("iosinfo").hidden=false;
+    s.textContent=erIosSafari
+      ?"Du bruger Safari på iPhone/iPad. Læg først Strandhusene på hjemmeskærmen (Del → Føj til hjemmeskærm), og åbn appen fra hjemmeskærmen for at slå beskeder til."
+      :"På iPhone og iPad skal du først åbne siden i Safari, vælge Del → Føj til hjemmeskærm og åbne appen fra hjemmeskærmen for at slå beskeder til.";
+    $("iosinfo").scrollIntoView({behavior:"smooth",block:"nearest"});
+    return;
+  }
   try{
-    if(!("Notification" in window))throw new Error("Denne enhed understøtter ikke beskeder (iPhone kræver iOS 16.4 eller nyere).");
+    if(!("Notification" in window))throw new Error("Denne enhed understøtter ikke beskeder (iPhone og iPad kræver iOS 16.4 eller nyere).");
     s.textContent="Trin 1/4: spørger om tilladelse …";
         // Tjek om vi allerede har tilladelse, ellers prøv at spørge
     let tilladelse = Notification.permission;
@@ -2202,10 +2234,7 @@ $("push").onclick=async()=>{
     $("push").hidden=true;s.textContent="Du får nu besked, når der er nyt opslag.";
   }catch(e){s.textContent="Fejl: "+(e.message||e.code||e)}
 };
-try{if(localStorage.getItem("push")&&Notification.permission==="granted")$("push").hidden=true}catch(e){}
-const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-const iApp=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-if(ios&&!iApp){$("push").hidden=true;$("iosinfo").hidden=false}
+try{if(localStorage.getItem("push")&&typeof Notification!=="undefined"&&Notification.permission==="granted")$("push").hidden=true}catch(e){}
 let ip=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("inst").hidden=false});
 addEventListener("appinstalled",()=>{ip=null;$("inst").hidden=true});
