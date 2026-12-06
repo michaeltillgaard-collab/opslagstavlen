@@ -17,7 +17,8 @@ let aktiviteter = {}, albums = [], redListe = [];
 
 const PR_SIDE = 10;
 const CACHE_KEY = "strandhusene_cache_v1";
-let cacheTid = 0, harCache = false, netFejl = false, liveHentet = false;
+let cacheTid = 0, opslagCacheTid = 0, harCache = false, netFejl = false, liveHentet = false;
+const harLive = { opslag: false, aktiviteter: false, kontakter: false, albums: false, redListe: false };
 
 const lavTid = ms => ms ? { toMillis: () => ms, toDate: () => new Date(ms) } : null;
 const tilMs = ts => ts && typeof ts.toMillis === "function" ? ts.toMillis() : (typeof ts === "number" ? ts : 0);
@@ -33,10 +34,21 @@ function formaterCacheTid(ms) {
   return "d. " + d.toLocaleDateString("da-DK", { day: "numeric", month: "short" }) + " kl. " + tid;
 }
 
-function gemLokalCache() {
+function gemLokalCache(kilde) {
   try {
+    let gammel = {};
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") gammel = parsed;
+      }
+    } catch (e) {}
+
     cacheTid = Date.now();
-    harCache = true;
+    if (kilde === "opslag") opslagCacheTid = cacheTid;
+    else if (!opslagCacheTid && typeof gammel.opslagTid === "number") opslagCacheTid = gammel.opslagTid;
+
     const pakOpslag = xs => xs.map(o => ({
       ...o,
       oprettet: undefined,
@@ -49,14 +61,24 @@ function gemLokalCache() {
       oprettet: undefined,
       oprettetMs: tilMs(a.oprettet)
     }));
+
+    const naesteOpslag = (harLive.opslag || opslag.length) ? pakOpslag(opslag) : (Array.isArray(gammel.opslag) ? gammel.opslag : []);
+    const naesteAkt = (harLive.aktiviteter || Object.keys(aktiviteter).length) ? aktiviteter : (gammel.aktiviteter && typeof gammel.aktiviteter === "object" ? gammel.aktiviteter : {});
+    const naesteKont = (harLive.kontakter || kontakter.length) ? kontakter : (Array.isArray(gammel.kontakter) ? gammel.kontakter : []);
+    const naesteAlbums = (harLive.albums || albums.length) ? pakAlbums(albums) : (Array.isArray(gammel.albums) ? gammel.albums : []);
+    const naesteRed = (harLive.redListe || redListe.length) ? redListe : (Array.isArray(gammel.redListe) ? gammel.redListe : []);
+
+    harCache = !!(naesteOpslag.length || Object.keys(naesteAkt).length || naesteKont.length || naesteAlbums.length);
+
     const byg = (maxO, maxA) => JSON.stringify({
       v: 1,
       opdateret: cacheTid,
-      opslag: pakOpslag(maxO ? opslag.slice(0, maxO) : opslag),
-      aktiviteter,
-      kontakter,
-      albums: pakAlbums(maxA ? albums.slice(0, maxA) : albums),
-      redListe
+      opslagTid: opslagCacheTid,
+      opslag: maxO ? naesteOpslag.slice(0, maxO) : naesteOpslag,
+      aktiviteter: naesteAkt,
+      kontakter: naesteKont,
+      albums: maxA ? naesteAlbums.slice(0, maxA) : naesteAlbums,
+      redListe: naesteRed
     });
     try { localStorage.setItem(CACHE_KEY, byg()); } catch (e) { localStorage.setItem(CACHE_KEY, byg(60, 20)); }
   } catch (e) {}
@@ -82,6 +104,9 @@ function indlaesLokalCache() {
     }
     if (Array.isArray(c.redListe)) redListe = c.redListe;
     cacheTid = typeof c.opdateret === "number" ? c.opdateret : 0;
+    opslagCacheTid = typeof c.opslagTid === "number"
+      ? c.opslagTid
+      : (opslag.length && cacheTid ? cacheTid : 0);
     harCache = !!(opslag.length || Object.keys(aktiviteter).length || kontakter.length || albums.length);
     return harCache;
   } catch (e) {
@@ -96,10 +121,16 @@ function opdaterNet() {
   if (!offline) { b.hidden = true; return; }
   b.hidden = false;
   b.textContent = "";
-  if (cacheTid && harCache) {
+  const tid = opslagCacheTid || (opslag.length ? cacheTid : 0);
+  if (opslag.length && tid) {
     b.append(
-      el("b", "", "Du ser senest hentede opslag fra " + formaterCacheTid(cacheTid)),
+      el("b", "", "Du ser senest hentede opslag fra " + formaterCacheTid(tid)),
       document.createTextNode(" — opdaterer når der er net igen")
+    );
+  } else if (harCache) {
+    b.append(
+      el("b", "", "Ingen internetforbindelse"),
+      document.createTextNode(" – opslagene var ikke hentet endnu. Åbn appen én gang med net for at gemme dem til offline-brug.")
     );
   } else {
     b.append(

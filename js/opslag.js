@@ -159,7 +159,12 @@ function vis() {
   const v = udvalg();
   if (!v.length) {
     $("pager").hidden = true;
-    l.replaceChildren(el("p", "tom", opslag.length ? "Ingen opslag matcher søgningen." : "Der er ingen opslag endnu."));
+    const tomTekst = opslag.length
+      ? "Ingen opslag matcher søgningen."
+      : ((!navigator.onLine || netFejl || !harFirebase)
+        ? "Ingen internetforbindelse og ingen gemte opslag på denne enhed endnu."
+        : "Der er ingen opslag endnu.");
+    l.replaceChildren(el("p", "tom", tomTekst));
     return;
   }
   const sider = Math.ceil(v.length / PR_SIDE);

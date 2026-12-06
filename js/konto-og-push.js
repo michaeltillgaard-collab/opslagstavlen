@@ -265,31 +265,40 @@ opdaterNet();
 
 if (harFirebase) {
   const db = firebase.firestore();
+  try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
 
   db.collection("indstillinger").doc("redaktorer").onSnapshot(d => {
+    const fraCache = !!(d.metadata && d.metadata.fromCache);
+    if (fraCache && !d.exists && redListe.length) return;
     const data = d.exists ? d.data() : {};
     if (Array.isArray(data.liste)) redListe = data.liste;
     else if (Array.isArray(data.emails)) redListe = data.emails.map(e => ({ navn: e.split("@")[0], email: e }));
     else redListe = [];
-    gemLokalCache();
+    if (!fraCache) { harLive.redListe = true; gemLokalCache("redListe"); }
     visRedMails();
   }, () => {});
 
   db.collection("indstillinger").doc("kontakt").onSnapshot(d => {
+    const fraCache = !!(d.metadata && d.metadata.fromCache);
+    if (fraCache && !d.exists && kontakter.length) return;
     kontakter = d.exists && Array.isArray(d.data().kontakter) ? d.data().kontakter : [];
-    gemLokalCache();
+    if (!fraCache) { harLive.kontakter = true; gemLokalCache("kontakt"); }
     visKontakt();
   }, () => {});
 
   db.collection("indstillinger").doc("aktiviteter").onSnapshot(d => {
+    const fraCache = !!(d.metadata && d.metadata.fromCache);
+    if (fraCache && !d.exists && Object.keys(aktiviteter).length) return;
     aktiviteter = d.exists ? d.data() : {};
-    gemLokalCache();
+    if (!fraCache) { harLive.aktiviteter = true; gemLokalCache("aktiviteter"); }
     visAktiviteter();
   }, () => {});
 
   db.collection("albums").orderBy("oprettet", "desc").limit(100).onSnapshot(s => {
+    const fraCache = !!(s.metadata && s.metadata.fromCache);
+    if (fraCache && s.empty && albums.length) return;
     albums = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    gemLokalCache();
+    if (!fraCache) { harLive.albums = true; gemLokalCache("albums"); }
     visFotos();
   }, () => {
     netFejl = true;
@@ -298,8 +307,10 @@ if (harFirebase) {
   });
 
   db.collection("opslag").orderBy("oprettet", "desc").limit(200).onSnapshot(s => {
+    const fraCache = !!(s.metadata && s.metadata.fromCache);
+    if (fraCache && s.empty && opslag.length) return;
     opslag = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (foerste && !baseret) {
+    if (foerste && !baseret && !fraCache) {
       baseret = true;
       const graense7 = Date.now() - 7 * 24 * 60 * 60 * 1000;
       opslag.forEach(o => {
@@ -308,10 +319,15 @@ if (harFirebase) {
       });
       gemSete();
     }
-    liveHentet = true;
-    netFejl = false;
-    gemLokalCache();
-    $("opd").innerHTML = '<span class="dot"></span>Live';
+    if (!fraCache) {
+      liveHentet = true;
+      netFejl = false;
+      harLive.opslag = true;
+      gemLokalCache("opslag");
+      $("opd").innerHTML = '<span class="dot"></span>Live';
+    } else if (!liveHentet) {
+      $("opd").innerHTML = '<span class="dot off"></span>Offline';
+    }
     opdaterNet();
     vis();
   }, () => {

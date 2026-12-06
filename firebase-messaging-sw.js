@@ -7,7 +7,7 @@ importScripts(
 firebase.initializeApp(self.KONFIG.firebase);
 firebase.messaging(); // viser notifikationer, når appen er lukket
 
-const CACHE_NAME = "strandhusene-pwa-v2";
+const CACHE_NAME = "strandhusene-pwa-v3";
 const MEDIA_CACHE = "strandhusene-media-v1";
 const PRECACHE_URLS = [
   "./",
